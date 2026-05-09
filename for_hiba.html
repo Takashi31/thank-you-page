@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Hiba</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#06070d;color:#e6e6e6;font-family:'Montserrat',sans-serif;overflow:hidden;height:100vh;width:100vw;display:flex;justify-content:center;align-items:center}
+.ambient{position:fixed;top:0;left:0;width:100vw;height:100vh;background:radial-gradient(ellipse at 50% 50%,#1a162b 0%,#06070d 75%);z-index:-2}
+#particles{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.star{position:absolute;background:#fff;border-radius:50%;opacity:0.3;animation:drift linear infinite,twinkle alternate infinite}
+@keyframes drift{from{transform:translateY(0) translateX(0)}to{transform:translateY(-100vh) translateX(15px)}}
+@keyframes twinkle{0%{opacity:0.15}100%{opacity:0.75}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes heartburst{0%{transform:translate(-50%,-50%) scale(0);opacity:0}40%{transform:translate(-50%,-50%) scale(1.3);opacity:1}100%{transform:translate(-50%,-50%) scale(2.5);opacity:0}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes blink{50%{opacity:0}}
+
+.screen{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;transition:opacity 1.4s ease}
+
+#login-screen{z-index:10}
+.login-title{font-family:'Cormorant Garamond',serif;font-size:1.1rem;letter-spacing:4px;color:rgba(255,255,255,0.3);margin-bottom:40px;font-weight:300;animation:fadein 2s ease both}
+input[type=password]{background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,0.2);color:#fff;font-family:'Montserrat',sans-serif;font-size:1.1rem;padding:12px 4px;text-align:center;width:220px;outline:none;letter-spacing:3px;transition:border-color 0.3s,box-shadow 0.3s;animation:fadein 2s ease 0.4s both}
+input[type=password]::placeholder{color:rgba(255,255,255,0.2);letter-spacing:1px;font-size:0.85rem}
+input[type=password]:focus{border-bottom-color:#8b7bd6;box-shadow:0 6px 18px -12px #8b7bd6}
+.error-msg{color:#e06c75;font-size:0.75rem;margin-top:14px;opacity:0;transition:opacity 0.3s;letter-spacing:2px;text-align:center}
+.shake input{border-bottom-color:#e06c75!important;color:#e06c75;animation:shake 0.4s ease-in-out}
+.shake .error-msg{opacity:1}
+
+#heart{position:absolute;top:50%;left:50%;font-size:2.8rem;opacity:0;pointer-events:none;z-index:20;transform:translate(-50%,-50%)}
+.heart-go{animation:heartburst 1.2s ease-out forwards}
+
+#main-screen{opacity:0;pointer-events:none;z-index:5;justify-content:flex-start;overflow-y:auto;padding:8vh 24px}
+#main-screen.on{opacity:1;pointer-events:all}
+
+.content-wrapper{max-width:720px;width:100%;text-align:center;display:flex;flex-direction:column;align-items:center;padding-bottom:60px}
+
+.msg{font-family:'Cormorant Garamond',serif;font-size:1.9rem;line-height:1.9;font-weight:300;font-style:italic;color:#ddd;margin-bottom:0.2rem}
+.glow{color:#fff;font-style:normal;font-weight:400}
+.spacer{height:2rem}
+
+.cursor{display:inline-block;width:1.5px;height:1.1em;background:#8b7bd6;vertical-align:text-bottom;animation:blink 1s step-end infinite;margin-left:1px}
+
+.footer{font-family:'Montserrat',sans-serif;font-size:0.72rem;letter-spacing:3px;color:rgba(255,255,255,0.25);opacity:0;transition:opacity 2.5s ease;margin-top:60px}
+
+.music-btn{position:fixed;bottom:28px;right:28px;z-index:50;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:#ccc;border-radius:50%;width:42px;height:42px;cursor:pointer;display:flex;justify-content:center;align-items:center;font-size:1rem;backdrop-filter:blur(6px);transition:all 0.3s;opacity:0;pointer-events:none}
+.music-btn.on{opacity:1;pointer-events:all}
+.music-btn:hover{background:rgba(139,123,214,0.15);border-color:rgba(139,123,214,0.4)}
+
+@media(max-width:600px){.msg{font-size:1.4rem}input[type=password]{width:180px}}
+</style>
+</head>
+<body>
+<div class="ambient"></div>
+<div id="particles"></div>
+
+<div id="login-screen" class="screen">
+  <div class="login-title">for someone special</div>
+  <div id="inp-wrap">
+    <input type="password" id="pw" placeholder="enter password" autocomplete="off">
+    <div class="error-msg">not quite right — try again</div>
+  </div>
+  <div id="heart">🤍</div>
+</div>
+
+<div id="main-screen" class="screen">
+  <div class="content-wrapper">
+    <div style="flex:1;min-height:6vh"></div>
+    <div id="board"></div>
+    <div class="footer" id="footer">made with genuine appreciation &nbsp;·&nbsp; for hiba</div>
+  </div>
+</div>
+
+<button class="music-btn" id="mbtn" title="Toggle music">🎵</button>
+
+<script>
+(function(){
+  const container=document.getElementById('particles');
+  for(let i=0;i<110;i++){
+    const s=document.createElement('div');
+    s.className='star';
+    const sz=Math.random()*2.2+0.4;
+    s.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}vw;top:${Math.random()*100}vh;animation-duration:${Math.random()*55+18}s,${Math.random()*3+2}s;animation-delay:${Math.random()*-55}s,${Math.random()*-5}s`;
+    container.appendChild(s);
+  }
+})();
+
+const pw=document.getElementById('pw');
+const wrap=document.getElementById('inp-wrap');
+const login=document.getElementById('login-screen');
+const main=document.getElementById('main-screen');
+const heart=document.getElementById('heart');
+const footer=document.getElementById('footer');
+const mbtn=document.getElementById('mbtn');
+
+pw.addEventListener('keypress',e=>{
+  if(e.key==='Enter'){
+    if(pw.value.trim().toLowerCase()==='hiba') unlock();
+    else{
+      wrap.classList.remove('shake');
+      void wrap.offsetWidth;
+      wrap.classList.add('shake');
+      pw.value='';
+    }
+  }
+});
+
+function unlock(){
+  pw.disabled=true;
+  heart.classList.add('heart-go');
+  setTimeout(()=>{
+    login.style.opacity='0';
+    setTimeout(()=>{
+      login.style.display='none';
+      document.body.style.overflow='auto';
+      main.classList.add('on');
+      mbtn.classList.add('on');
+      typeLines();
+    },1400);
+  },700);
+}
+
+const lines=[
+  {t:'Some people enter your life quietly,'},
+  {t:'yet leave an impact deeper than words can explain.'},
+  {br:true},
+  {t:'Thank you for being there for me,'},
+  {t:'for your kindness, your ',glow:'support',rest:','},
+  {t:'and for staying when things were not easy.'},
+  {br:true},
+  {t:'This page may be simple,'},
+  {t:'but the gratitude behind it is ',glow:'real',rest:'.'},
+  {br:true},
+  {t:'— Thank you, Hiba.'},
+];
+
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+async function typeLines(){
+  const board=document.getElementById('board');
+  const cur=document.createElement('span');
+  cur.className='cursor';
+  await wait(900);
+
+  for(const ln of lines){
+    if(ln.br){
+      const d=document.createElement('div');
+      d.className='spacer';
+      board.appendChild(d);
+      await wait(400);
+      continue;
+    }
+    const span=document.createElement('div');
+    span.className='msg';
+    board.appendChild(span);
+    span.appendChild(cur);
+
+    await typeText(span,ln.t,cur);
+    if(ln.glow){
+      const g=document.createElement('span');
+      g.className='glow';
+      span.insertBefore(g,cur);
+      await typeInto(g,ln.glow);
+      if(ln.rest) await typeText(span,ln.rest,cur);
+    }
+    await wait(850);
+  }
+  cur.remove();
+  await wait(900);
+  footer.style.opacity='1';
+}
+
+async function typeText(parent,text,cur){
+  for(const ch of text){
+    parent.insertBefore(document.createTextNode(ch),cur);
+    await wait(ch===','||ch==='.'?280:55);
+  }
+}
+
+async function typeInto(el,text){
+  for(const ch of text){
+    el.textContent+=ch;
+    await wait(70);
+  }
+}
+
+let playing=false;
+mbtn.addEventListener('click',()=>{
+  playing=!playing;
+  mbtn.textContent=playing?'🔇':'🎵';
+});
+</script>
+</body>
+</html>
